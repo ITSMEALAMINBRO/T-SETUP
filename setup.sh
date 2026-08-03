@@ -1,45 +1,44 @@
 #!/bin/bash
 
-# ===============================================
-# 🌟 T-SETUP Installer Script
-# ===============================================
+# Colors
+G='\033[0;32m'
+R='\033[0;31m'
+B='\033[0;34m'
+Y='\033[1;33m'
+C='\033[0;36m'
+NC='\033[0m'
 
-# Colors for messages
-GREEN="\033[0;32m"
-RED="\033[0;31m"
-BLUE="\033[0;34m"
-YELLOW="\033[1;33m"
-NC="\033[0m"  # No Color
+clear
 
-echo -e "${BLUE}【•】Starting Setup in 3 seconds...${NC}"
-sleep 3
+# Header
+echo -e "${C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "${C}                 T-SETUP INSTALLER${NC}"
+echo -e "${C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo
 
-# 1️⃣ Font Copy
-FONT_SRC="$HOME/T-SETUP/files/font.ttf"
-FONT_DEST="$HOME/.termux/font.ttf"
+# Install Font
+echo -ne "${B}[1/2]${NC} Installing Fonts... "
 mkdir -p "$HOME/.termux"
-
-if cp "$FONT_SRC" "$FONT_DEST"; then
-    echo -e "${GREEN}✔ Font copied successfully!${NC}"
+if [ -f "$HOME/T-SETUP/files/font.ttf" ]; then
+    cp "$HOME/T-SETUP/files/font.ttf" "$HOME/.termux/font.ttf"
+    echo -e "${G}DONE${NC}"
 else
-    echo -e "${RED}✘ Failed to copy font. Check if $FONT_SRC exists.${NC}"
-    exit 1
+    echo -e "${R}FAILED${NC}"
+    echo -e "${Y}  Font file not found!${NC}"
 fi
 
-# 2️⃣ Reload Termux Settings
-if command -v termux-reload-settings >/dev/null 2>&1; then
-    termux-reload-settings
-    echo -e "${GREEN}✔ Termux settings reloaded.${NC}"
+# Reload Settings
+echo -ne "${B}[2/2]${NC} Reloading Settings... "
+termux-reload-settings 2>/dev/null
+echo -e "${G}DONE${NC}"
+
+echo -e "${C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo
+
+# Run Python Interface
+if [ -f "$HOME/T-SETUP/files/tsetup.py" ]; then
+    python3 "$HOME/T-SETUP/files/tsetup.py"
 else
-    echo -e "${YELLOW}⚠ termux-reload-settings command not found. You may need to reload settings manually.${NC}"
-fi
-
-# 3️⃣ Run Python setup.py
-PYTHON_SCRIPT="$HOME/T-SETUP/files/setup.py"
-
-if [ -f "$PYTHON_SCRIPT" ]; then
-    echo -e "${BLUE}【•】Running setup.py...${NC}"
-    python3 "$PYTHON_SCRIPT"
+    echo -e "${R}Error: tsetup.py not found!${NC}"
     exit 1
 fi
